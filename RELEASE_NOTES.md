@@ -1,46 +1,29 @@
 # Release Notes
 
-## Unreleased - 2026-11-29 08:12 +07
+## v0.5.2 - 2026-11-29
 
-Generated before push from commits:
+- **Loại trừ media không hỗ trợ (Nhạc, Album, Ảnh)**:
+  - Bỏ qua triệt để các sự kiện webhook cho các thể loại không thuộc phim hay series (`track`, `album`, `artist`, `photo`, `clip`, `show`, `season`) ngay từ cổng tiếp nhận webhook của Plex và Tautulli.
+  - Khắc phục triệt để lỗi khi người dùng nghe nhạc hoặc thêm bài hát mới trên Plex khiến dịch vụ cố gắng tìm phụ đề và báo lỗi "Item is not a supported video type (type: Track)" lên Telegram.
+  - Thêm lớp ngoại lệ `UnsupportedMediaTypeError` ghi log ở mức `INFO` và kết thúc êm mà không gửi cảnh báo lỗi lên Telegram nếu có webhook loại khác lọt vào.
+  - Lọc danh sách thư viện trong Web UI chỉ hiển thị các thư viện Phim (Movie) và Phim bộ (Show), ẩn hoàn toàn các thư viện Nhạc (Music) và Ảnh (Photos).
 
-- `d6a58ee` fix(webhook): filter out non-video media types like music tracks and photos
+- **Kiên cố hoá tiến trình dịch ngầm & Trạng thái Frontend**:
+  - Chuyển các tác vụ dịch đơn lẻ sang chế độ chạy ngầm trên máy chủ qua `BackgroundTasks` và `TaskTracker`, giúp tiến trình không bị hủy khi người dùng rời trang hoặc đóng trình duyệt.
+  - Quản lý trạng thái tác vụ ngầm toàn cục (`base.html`), lưu `task_id` vào `localStorage` và định kỳ đồng bộ với API `/api/library/tasks/active`.
+  - Thanh tiến trình nổi (`#floatingTaskWidget`) luôn duy trì hiển thị và cập nhật liên tục tỷ lệ phần trăm thời gian thực ở bất kỳ trang nào (Thư viện, Xử lý, Nhật ký, Cài đặt).
+  - Tự động phục hồi thanh tiến trình khi quay lại trang Xử lý (sync) đúng phim/tập đang dịch hoặc mở lại popup chi tiết trong trang Thư viện.
 
-## Unreleased - 2026-11-28 13:28 +07
+- **Cải tiến độ ổn định khi dịch AI (OpenAI / YEScale)**:
+  - Tự động tạo thư mục đầu ra trước khi ghi file SRT dịch xong, khắc phục lỗi `FileNotFoundError` khi webhook đồng thời dọn dẹp thư mục tạm.
+  - Tự động xử lý BOM (`utf-8-sig`) khi đọc file phụ đề tải về từ các provider, tránh lỗi phân tích cú pháp SRT.
+  - Chuẩn hoá kết quả dịch: loại bỏ các ký tự escape dòng mới (`\n`), xác thực tính hợp lệ của nội dung bản dịch tiếng Việt trước khi tải lên Plex.
+  - Hỗ trợ dịch lại chủ động ngay cả khi media đã có sẵn bản phụ đề Vietsub trên Plex.
+  - Bổ sung nút chuyên dụng "Tải Engsub & Dịch AI lên Plex" trên trang Xử lý phụ đề.
 
-Generated before push from commits:
-
-- `d241587` fix: validate vietnamese subtitle content, strip escaped newlines, and allow retranslating existing subtitles
-
-## Unreleased - 2026-11-26 17:43 +07
-
-Generated before push from commits:
-
-- `2af7c42` fix(ui): persist translation and search background tasks across page transitions
-
-## Unreleased - 2026-11-26 17:27 +07
-
-Generated before push from commits:
-
-- `40d6680` fix: ensure parent directory exists before writing translated srt and handle utf-8-sig
-
-## Unreleased - 2026-11-26 07:39 +07
-
-Generated before push from commits:
-
-- `09e6457` perf(library): instant tab switching with async stats and on-demand pagination
-
-## Unreleased - 2026-11-26 07:11 +07
-
-Generated before push from commits:
-
-- `f939f11` fix(ui): standardize single icon for all action buttons
-
-## Unreleased - 2026-11-26 06:36 +07
-
-Generated before push from commits:
-
-- `0e9ee00` feat: add dedicated button to download internet engsub, translate with AI and upload to Plex
+- **Tối ưu hoá hiệu năng và giao diện**:
+  - Tối ưu chuyển tab thư viện nhanh tức thì: tính toán thống kê bất đồng bộ và phân trang theo nhu cầu (on-demand pagination).
+  - Chuẩn hoá hệ thống icon hành động trên toàn bộ giao diện, loại bỏ tình trạng tràn hoặc nhảy nút khi thao tác.
 
 ## v0.5.1 - 2026-11-24
 
