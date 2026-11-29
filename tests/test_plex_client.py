@@ -11,7 +11,7 @@ from pathlib import Path
 from plexapi.video import Movie, Episode, Show
 from plexapi.exceptions import NotFound, Unauthorized
 
-from app.clients.plex_client import PlexClient, PlexClientError
+from app.clients.plex_client import PlexClient, PlexClientError, UnsupportedMediaTypeError
 from app.models.webhook import MediaMetadata
 from app.models.runtime_config import RuntimeConfig
 
@@ -131,13 +131,22 @@ class TestGetVideo:
             plex_client.get_video("99999")
 
     def test_get_video_invalid_type(self, plex_client, mock_plex_server):
-        """Test fetch non-video item (e.g., album)."""
+        """Test fetch non-video item (e.g., album, track)."""
         mock_album = Mock()  # Not Movie or Episode
         mock_album.type = "album"
         mock_plex_server.fetchItem.return_value = mock_album
 
-        with pytest.raises(PlexClientError, match="not a supported video type"):
+        with pytest.raises(UnsupportedMediaTypeError, match="not a supported video type"):
             plex_client.get_video("12345")
+
+    def test_get_video_track_raises_unsupported(self, plex_client, mock_plex_server):
+        """Test fetch music track raises UnsupportedMediaTypeError."""
+        mock_track = Mock()
+        mock_track.type = "track"
+        mock_plex_server.fetchItem.return_value = mock_track
+
+        with pytest.raises(UnsupportedMediaTypeError, match="not a supported video type"):
+            plex_client.get_video("20704")
 
 
 class TestGetItem:

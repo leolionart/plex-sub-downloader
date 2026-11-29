@@ -37,6 +37,11 @@ class PlexClientError(Exception):
     pass
 
 
+class UnsupportedMediaTypeError(PlexClientError):
+    """Raised when a media item is not a movie or TV episode (e.g. track, album, photo, show, season)."""
+    pass
+
+
 class PlexClient:
     """
     Client để tương tác với Plex Media Server.
@@ -255,12 +260,12 @@ class PlexClient:
 
             # Verify it's a video type we support
             if isinstance(item, (Show, Season)):
-                raise PlexClientError(
+                raise UnsupportedMediaTypeError(
                     f"Item {rating_key} is not a movie or episode (type: {type(item).__name__})"
                 )
 
             if not isinstance(item, (Movie, Episode)):
-                raise PlexClientError(
+                raise UnsupportedMediaTypeError(
                     f"Item {rating_key} is not a supported video type (type: {type(item).__name__})"
                 )
 
@@ -1008,6 +1013,7 @@ class PlexClient:
                     "type": s.type,
                 }
                 for s in sections
+                if getattr(s, "type", None) in ("movie", "show")
             ]
             if use_cache:
                 self._sections_cache.set("all", result)

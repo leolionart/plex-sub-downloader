@@ -436,12 +436,12 @@ async def handle_webhook(
                 content={"error": "Missing ratingKey in payload"},
             )
 
-        # Skip Show/Season events early
-        if media_type in ("show", "season"):
-            logger.info(f"[{request_id}] Ignoring Show/Season event: {media_type}")
+        # Filter supported media types early: subtitles only apply to movies and episodes
+        if media_type and media_type.lower() not in ("movie", "episode"):
+            logger.info(f"[{request_id}] Ignoring unsupported media type for subtitles: {media_type}")
             return JSONResponse(
                 status_code=200,
-                content={"status": "ignored", "message": f"Skipping {media_type} metadata update"},
+                content={"status": "ignored", "message": f"Skipping unsupported media type: {media_type}"},
             )
 
         # Filter events we care about

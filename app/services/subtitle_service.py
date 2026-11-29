@@ -11,7 +11,7 @@ from datetime import datetime
 
 from plexapi.video import Video
 
-from app.clients.plex_client import PlexClient, PlexClientError
+from app.clients.plex_client import PlexClient, PlexClientError, UnsupportedMediaTypeError
 from app.clients.subsource_client import SubsourceClientError, LANGUAGE_MAP
 from app.clients.subtitle_provider_manager import SubtitleProviderManager
 from app.clients.telegram_client import TelegramClient
@@ -481,6 +481,12 @@ class SubtitleService:
                 "message": result_msg,
             }
 
+        except UnsupportedMediaTypeError as e:
+            log.info(f"⏭ Ignoring unsupported media type for '{title_label}': {e}")
+            return {
+                "status": "ignored",
+                "message": str(e),
+            }
         except PlexClientError as e:
             log.error(f"✗ Plex error while processing '{title_label}': {e}")
             await self.telegram_client.notify_error(
