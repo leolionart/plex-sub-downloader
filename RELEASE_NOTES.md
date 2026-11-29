@@ -1,5 +1,11 @@
 # Release Notes
 
+## Unreleased - 2026-11-29 08:12 +07
+
+Generated before push from commits:
+
+- `d6a58ee` fix(webhook): filter out non-video media types like music tracks and photos
+
 ## Unreleased - 2026-11-28 13:28 +07
 
 Generated before push from commits:
